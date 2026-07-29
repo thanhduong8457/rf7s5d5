@@ -18,7 +18,7 @@
         "interface/jlink.cfg",
         "${workspaceFolder}/openocd/tb-s5d5.cfg"
       ],
-      "runToEntryPoint": "Reset_Handler"
+      "runToEntryPoint": "hal_entry"
     },
     {
       "name": "Attach: TB-S5D5 OpenOCD (no flash)",

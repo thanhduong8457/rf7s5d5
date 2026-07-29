@@ -1,8 +1,12 @@
 # TB-S5D5 LED Blink
 
-Standalone LED blink firmware for the Renesas TB-S5D5 target board
-(`R7FS5D57C3A01CFB`). It does not depend on the Renesas SSP or the Phoenix
-firmware repository.
+LED blink firmware for the Renesas TB-S5D5 target board
+(`R7FS5D57C3A01CFB`) using the Renesas Synergy Software Package (SSP).
+
+The application uses the SSP I/O-port API instead of direct register addresses
+and wraps `R_BSP_SoftwareDelay()` in a readable `delay_ms()` helper. SSP also
+provides the startup code, clock initialization, pin initialization, and device
+definitions.
 
 ## Hardware
 
@@ -20,8 +24,23 @@ board to the Mac using J11 (`DEBUG_USB`) for power and J-Link programming.
 - CMake 3.20 or newer
 - Ninja
 - Arm GNU Toolchain (`arm-none-eabi-gcc`)
+- Renesas Synergy SSP with support for `R7FS5D57C3A01CFB`
 - SEGGER J-Link Software Pack for flashing
 - OpenOCD 0.12 or newer and the VS Code Cortex-Debug extension for debugging
+
+The project has been validated with SSP 1.5.3. SSP is an external dependency
+and is not copied into this repository because it is distributed under the
+Renesas SSP license.
+
+Set `SSP_ROOT` to the `synergy/ssp` directory from an SSP-generated TB-S5D5
+project:
+
+```bash
+export SSP_ROOT=/path/to/tb-s5d5-project/synergy/ssp
+```
+
+Alternatively, place the package at `external/ssp`; that directory is ignored
+by Git.
 
 ## Build
 
@@ -50,11 +69,21 @@ To flash an image that is already built:
 ./flash.sh --no-build
 ```
 
-After programming and reset, LED1 changes state every second. The reusable
-`delay_ms(milliseconds)` function uses a one-millisecond SysTick period, so
-calls such as `delay_ms(100U)` wait for 100 milliseconds. The LED loop calls
-`delay_ms(1000U)` to preserve its one-second interval. Wall-clock accuracy is
-limited by the reset-default 8 MHz internal oscillator tolerance.
+After programming and reset, LED1 changes state every 100 milliseconds. Change
+`BLINK_INTERVAL_MS` in `src/hal_entry.c` to adjust the interval.
+
+The application code is intentionally small:
+
+```c
+user_led_write(user_led, IOPORT_LEVEL_LOW);
+delay_ms(BLINK_INTERVAL_MS);
+user_led_write(user_led, IOPORT_LEVEL_HIGH);
+delay_ms(BLINK_INTERVAL_MS);
+```
+
+The SSP configuration uses the TB-S5D5 12 MHz crystal and configures the
+processor clock for 120 MHz. Pin P106 is generated as an output in
+`src/synergy_gen/pin_data.c`.
 
 ## Debug with OpenOCD
 
@@ -62,7 +91,7 @@ Connect the board using J11 (`DEBUG_USB`), then open the Run and Debug view in
 VS Code.
 
 - Select **Debug: TB-S5D5 OpenOCD (flash first)** to build, flash with J-Link,
-  start OpenOCD, and stop at `Reset_Handler`.
+  start OpenOCD, and stop at `hal_entry`.
 - Select **Attach: TB-S5D5 OpenOCD (no flash)** to build and attach to firmware
   that is already running without programming it again.
 
