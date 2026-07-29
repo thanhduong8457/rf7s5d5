@@ -1,0 +1,41 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug: TB-S5D5 OpenOCD (flash first)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/tb_s5d5_blink.elf",
+      "loadFiles": [],
+      "preLaunchTask": "Flash TB-S5D5 blink",
+      "servertype": "openocd",
+      "serverpath": "/opt/homebrew/bin/openocd",
+      "gdbPath": "arm-none-eabi-gdb",
+      "device": "R7FS5D57C3A01CFB",
+      "interface": "swd",
+      "configFiles": [
+        "interface/jlink.cfg",
+        "${workspaceFolder}/openocd/tb-s5d5.cfg"
+      ],
+      "runToEntryPoint": "Reset_Handler"
+    },
+    {
+      "name": "Attach: TB-S5D5 OpenOCD (no flash)",
+      "type": "cortex-debug",
+      "request": "attach",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/tb_s5d5_blink.elf",
+      "preLaunchTask": "Build TB-S5D5 blink",
+      "servertype": "openocd",
+      "serverpath": "/opt/homebrew/bin/openocd",
+      "gdbPath": "arm-none-eabi-gdb",
+      "device": "R7FS5D57C3A01CFB",
+      "interface": "swd",
+      "configFiles": [
+        "interface/jlink.cfg",
+        "${workspaceFolder}/openocd/tb-s5d5.cfg"
+      ]
+    }
+  ]
+}

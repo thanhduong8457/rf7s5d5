@@ -1,0 +1,7 @@
+{
+  "cmake.useCMakePresets": "always",
+  "cmake.configureOnOpen": true,
+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+  "cortex-debug.gdbPath": "arm-none-eabi-gdb",
+  "cortex-debug.openocdPath": "/opt/homebrew/bin/openocd"
+}
