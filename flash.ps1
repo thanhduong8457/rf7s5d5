@@ -2,6 +2,9 @@
 param(
     [switch] $NoBuild,
 
+    [ValidateSet("Debug", "Release")]
+    [string] $Configuration = "Release",
+
     [string] $FirmwarePath,
 
     [ValidateRange(1, 50000)]
@@ -13,20 +16,21 @@ param(
 $ErrorActionPreference = "Stop"
 $ProjectDirectory = $PSScriptRoot
 $CommandFile = $null
+$Preset = $Configuration.ToLowerInvariant()
 
 if ([string]::IsNullOrWhiteSpace($FirmwarePath)) {
-    $FirmwarePath = Join-Path $ProjectDirectory "build\output\s5d5_blinky.hex"
+    $FirmwarePath = Join-Path $ProjectDirectory "build\$Preset\output\s5d5_blinky.hex"
 }
 elseif (-not [System.IO.Path]::IsPathRooted($FirmwarePath)) {
     $FirmwarePath = Join-Path $ProjectDirectory $FirmwarePath
 }
 
 if (-not $NoBuild) {
-    & (Join-Path $ProjectDirectory "build.ps1")
+    & (Join-Path $ProjectDirectory "build.ps1") -Configuration $Configuration
 }
 
 if (-not (Test-Path -LiteralPath $FirmwarePath -PathType Leaf)) {
-    throw "Firmware not found: $FirmwarePath. Run build.ps1 first."
+    throw "Firmware not found: $FirmwarePath. Build the $Configuration configuration first."
 }
 
 if ([string]::IsNullOrWhiteSpace($JLinkPath)) {
@@ -52,7 +56,7 @@ if ([string]::IsNullOrWhiteSpace($JLinkPath)) {
 
 if ([string]::IsNullOrWhiteSpace($JLinkPath) -or
     -not (Test-Path -LiteralPath $JLinkPath -PathType Leaf)) {
-    throw "JLink.exe was not found. Install the SEGGER J-Link Software Pack, add it to PATH, or pass -JLinkPath."
+    throw "JLink.exe was not found. Set JLINK_EXE, add it to PATH, or pass -JLinkPath."
 }
 
 try {
@@ -67,7 +71,7 @@ try {
         "exit"
     ) | Set-Content -LiteralPath $CommandFile.FullName -Encoding Ascii
 
-    Write-Host "Flashing $FirmwarePath to the TB-S5D5..."
+    Write-Host "Flashing $Configuration image $FirmwarePath to the TB-S5D5..."
     & $JLinkPath `
         -Device R7FS5D57C `
         -If SWD `

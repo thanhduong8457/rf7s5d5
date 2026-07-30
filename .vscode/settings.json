@@ -1,5 +1,5 @@
 {
   "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
-  "cortex-debug.gdbPath": "C:\\Users\\dle2\\AppData\\Roaming\\Python\\Python39\\Scripts\\arm-none-eabi-gdb.exe",
-  "cortex-debug.JLinkGDBServerPath.windows": "C:\\Program Files\\SEGGER\\JLink_V818\\JLinkGDBServerCL.exe"
+  "cmake.useCMakePresets": "always",
+  "cmake.configureOnOpen": false
 }

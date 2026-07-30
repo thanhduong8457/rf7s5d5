@@ -1,6 +1,6 @@
 # TB-S5D5 SSP/ThreadX firmware
 
-CMake firmware project for the Renesas TB-S5D5 development kit
+Portable CMake firmware project for the Renesas TB-S5D5 development kit
 (`R7FS5D57C3A01CFB`) using SSP 2.7.0 and ThreadX.
 
 ## Project layout
@@ -8,90 +8,139 @@ CMake firmware project for the Renesas TB-S5D5 development kit
 ```text
 src/                         Application and Synergy-generated sources
 synergy/board/s5d5_tb/       TB-S5D5 board support
-synergy/ssp/                 Required SSP 2.7.0 headers, sources, and libraries
+synergy/ssp/                 Required SSP headers, sources, and libraries
 synergy_cfg/ssp_cfg/         Generated SSP configuration
 script/                      R7FS5D57C linker script
+cmake/                       Portable Arm GNU toolchain discovery
 openocd/                     OpenOCD target configuration
-.vscode/                     Build, flash, and debug tasks
-build.ps1                    CMake build entry point
-flash.ps1                    J-Link flash entry point
+.vscode/                     Debug/Release build, flash, and debug tasks
+CMakePresets.json             Reproducible Debug and Release presets
+build.ps1 / build.sh          Windows and Bash build wrappers
+flash.ps1                     J-Link flashing wrapper
 ```
 
-Generated output is kept under `build/` and ignored by Git.
+Generated output is written below `build/` and ignored by Git.
 
 ## Requirements
 
 - CMake 3.24 or newer
 - Ninja
-- VS Code with Cortex-Debug for the supplied debug profiles
-- SSP/e² studio GCC Arm Embedded 10.3-2021.10
+- Arm GNU Toolchain with GCC 10.3 or newer and GDB 9 or newer
+- VS Code with CMake Tools and Cortex-Debug for the supplied tasks
 - SEGGER J-Link Software Pack for onboard flashing/debugging
-- xPack OpenOCD 0.12 and an external CMSIS-DAP probe for OpenOCD debugging
+- OpenOCD 0.12 and an external CMSIS-DAP probe for OpenOCD debugging
 
-The build and debug configuration uses the GCC/GDB bundled with SSP 2.7.0:
+The CMake toolchain searches `ARM_GCC_ROOT`, standard Renesas Windows installs,
+and PATH. It accepts tool names with or without `.exe`, so CMake builds work on
+Windows, Linux, and macOS. Configure fails early when GCC or GDB is too old.
 
-```text
-C:\Renesas\Synergy\e2studio_v2025-01_ssp_v2.7.0\toolchains\gcc_arm\gcc-arm-none-eabi-10.3-2021.10\bin
-```
+## Tool environment
 
-GDB 10.2 avoids the `GDB major version should be >= 9` error produced by the
-older GDB 8 installation. If the toolchain is installed elsewhere, pass its
-`bin` directory to `build.ps1 -ArmGccRoot` and update `gdbPath` in
-`.vscode/launch.json`.
+Set `ARM_GCC_ROOT` to the Arm toolchain `bin` directory. `ARM_GDB_PATH` is only
+required by VS Code, or when GDB is installed outside that directory.
 
-## Build
+VS Code debugger profiles also use `OPENOCD_PATH` and
+`JLINK_GDB_SERVER_PATH`. Set these variables before launching VS Code so the
+editor inherits them.
+
+PowerShell example:
 
 ```powershell
-.\build.ps1
+$env:ARM_GCC_ROOT = "C:\path\to\arm-gnu-toolchain\bin"
+$env:ARM_GDB_PATH = "$env:ARM_GCC_ROOT\arm-none-eabi-gdb.exe"
+$env:OPENOCD_PATH = "C:\path\to\openocd.exe"
+$env:JLINK_GDB_SERVER_PATH = "C:\path\to\JLinkGDBServerCL.exe"
+$env:JLINK_EXE = "C:\path\to\JLink.exe"
+code .
 ```
 
-The script configures a fresh Ninja build and creates:
+Bash example:
 
-- `build\output\s5d5_blinky.elf` for debugging
-- `build\output\s5d5_blinky.hex` for flashing
-- `build\output\s5d5_blinky.srec` as an alternate sparse flash image
+```bash
+export ARM_GCC_ROOT=/opt/arm-gnu-toolchain/bin
+export ARM_GDB_PATH="$ARM_GCC_ROOT/arm-none-eabi-gdb"
+export OPENOCD_PATH=/opt/openocd/bin/openocd
+export JLINK_GDB_SERVER_PATH=/opt/SEGGER/JLink/JLinkGDBServerCLExe
+code .
+```
 
-The application, generated Synergy code, S5D5 BSP/drivers, ThreadX, and FMI
-libraries are all built or linked by the root `CMakeLists.txt`.
+## Debug and Release builds
 
-## Flash with the onboard J-Link
+The two build trees are independent:
+
+| Configuration | Compiler flags | Output directory |
+|---|---|---|
+| Debug | `-Og -g3` | `build/debug/output` |
+| Release | `-O2 -g` | `build/release/output` |
+
+PowerShell:
+
+```powershell
+.\build.ps1 -Configuration Debug
+.\build.ps1 -Configuration Release
+```
+
+Bash:
+
+```bash
+bash ./build.sh Debug
+bash ./build.sh Release
+```
+
+CMake directly:
+
+```text
+cmake --preset debug --fresh
+cmake --build --preset debug
+cmake --preset release --fresh
+cmake --build --preset release
+```
+
+Each configuration generates `s5d5_blinky.elf`, `s5d5_blinky.hex`, and
+`s5d5_blinky.srec`.
+
+VS Code provides these build tasks:
+
+- **Build TB-S5D5 Debug** — default build task
+- **Build TB-S5D5 Release**
+
+## Flash
+
+Release is the default flashing configuration:
 
 ```powershell
 .\flash.ps1
+.\flash.ps1 -Configuration Debug
+.\flash.ps1 -Configuration Release
 ```
 
-This builds the firmware, connects to `R7FS5D57C` over SWD at 1 MHz, erases
-code flash, programs the HEX file, resets, and starts the MCU.
-
-To flash an existing build or another compatible image:
+To program an existing build without rebuilding:
 
 ```powershell
-.\flash.ps1 -NoBuild
+.\flash.ps1 -NoBuild -Configuration Debug
+.\flash.ps1 -NoBuild -Configuration Release
 .\flash.ps1 -NoBuild -FirmwarePath .\path\to\firmware.hex
 ```
 
-## Debug
+VS Code provides matching **Flash TB-S5D5 Debug** and
+**Flash TB-S5D5 Release** tasks.
 
-### Onboard J-Link
+## Debug without building
 
-In VS Code, select **Debug: TB-S5D5 J-Link (build and flash)**. It builds and
-flashes the firmware, starts SEGGER's GDB server, uses GDB 10.2, and runs to
-`main`.
+These configurations never invoke a build task:
 
-### OpenOCD
+- **Debug: OpenOCD Debug image (no build)** attaches with an external
+  CMSIS-DAP probe. Build and flash the Debug image beforehand.
+- **Debug: J-Link Debug image (no build or flash)** uses the existing Debug
+  ELF and firmware already programmed on the board.
 
-OpenOCD has no S5D5 internal-flash driver, so program the board first with
-`flash.ps1`, connect an external CMSIS-DAP probe to SWD, and select
-**Attach: TB-S5D5 OpenOCD (CMSIS-DAP)**.
+For the complete automatic workflow, select
+**Debug: J-Link (build Debug and flash)**.
 
-The OpenOCD target file is `openocd\tb-s5d5.cfg`. It provides Cortex-M4 core
-debugging and forces hardware breakpoints for code flash.
-
-The onboard legacy J-Link currently uses SEGGER's proprietary Windows driver.
-OpenOCD cannot open it and reports `LIBUSB_ERROR_NOT_SUPPORTED`; changing that
-probe to WinUSB would disable SEGGER flashing. For that reason, the supplied
-OpenOCD profile intentionally targets an external CMSIS-DAP probe, while the
-onboard probe uses SEGGER's GDB server.
+OpenOCD has no S5D5 internal-flash driver. Program the board first with J-Link,
+then use OpenOCD only for core debugging. The onboard legacy J-Link uses
+SEGGER's Windows USB driver and cannot be opened by OpenOCD; use an external
+CMSIS-DAP probe for the OpenOCD profile.
 
 ## Firmware configuration
 
@@ -100,4 +149,4 @@ onboard probe uses SEGGER's GDB server.
 - SSP: 2.7.0
 - RTOS: ThreadX
 - Application: Blinky thread
-- Compiler: GCC Arm Embedded 10.3-2021.10
+- Minimum compiler/debugger: GCC 10.3, GDB 9

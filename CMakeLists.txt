@@ -1,23 +1,17 @@
-cmake_minimum_required(VERSION 3.16)
-
-set(CMAKE_SYSTEM_NAME Generic)
-set(CMAKE_SYSTEM_PROCESSOR arm)
-set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
-
-if(NOT ARM_GCC_ROOT)
-    message(FATAL_ERROR "Set ARM_GCC_ROOT to the Arm GNU toolchain bin directory.")
-endif()
-
-file(TO_CMAKE_PATH "${ARM_GCC_ROOT}" ARM_GCC_ROOT)
-set(CMAKE_C_COMPILER "${ARM_GCC_ROOT}/arm-none-eabi-gcc.exe")
-set(CMAKE_OBJCOPY "${ARM_GCC_ROOT}/arm-none-eabi-objcopy.exe")
-set(CMAKE_SIZE "${ARM_GCC_ROOT}/arm-none-eabi-size.exe")
+cmake_minimum_required(VERSION 3.24)
 
 project(s5d5_blinky C)
 
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+if(NOT CMAKE_BUILD_TYPE MATCHES "^(Debug|Release)$")
+    message(FATAL_ERROR "CMAKE_BUILD_TYPE must be Debug or Release.")
+endif()
+
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS ON)
+set(CMAKE_C_EXTENSIONS OFF)
 
 set(APP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/src")
 set(SSP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/synergy/ssp")
@@ -77,7 +71,10 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     -mthumb
     -mfloat-abi=hard
     -mfpu=fpv4-sp-d16
-    -O2
+    $<$<CONFIG:Debug>:-Og>
+    $<$<CONFIG:Debug>:-g3>
+    $<$<CONFIG:Release>:-O2>
+    $<$<CONFIG:Release>:-g>
     -fmessage-length=0
     -fsigned-char
     -ffunction-sections
@@ -94,7 +91,6 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     -Wlogical-op
     -Waggregate-return
     -Wfloat-equal
-    -g
 )
 
 target_link_options(${PROJECT_NAME} PRIVATE
@@ -102,7 +98,10 @@ target_link_options(${PROJECT_NAME} PRIVATE
     -mthumb
     -mfloat-abi=hard
     -mfpu=fpv4-sp-d16
-    -O2
+    $<$<CONFIG:Debug>:-Og>
+    $<$<CONFIG:Debug>:-g3>
+    $<$<CONFIG:Release>:-O2>
+    $<$<CONFIG:Release>:-g>
     -T${CMAKE_CURRENT_SOURCE_DIR}/script/r7fs5d57c3a01cfb.ld
     -Wl,--gc-sections
     --specs=nano.specs

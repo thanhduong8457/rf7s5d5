@@ -4,3 +4,4 @@
 /*.jlink
 /JLinkLog.log
 /JLinkRemoteServer.log
+/CMakeUserPresets.json
