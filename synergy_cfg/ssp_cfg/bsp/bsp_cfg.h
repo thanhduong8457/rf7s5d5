@@ -5,7 +5,7 @@
 #include "bsp_mcu_family_cfg.h"
 #include "bsp_board_cfg.h"
 
-#define BSP_CFG_RTOS                         (0)
+#define BSP_CFG_RTOS                         (1)
 #define BSP_CFG_MCU_VCC_MV                   (3300)
 #define BSP_CFG_MCU_AVCC0_MV                 (3300)
 #define BSP_CFG_STACK_MAIN_BYTES             (0x1000)

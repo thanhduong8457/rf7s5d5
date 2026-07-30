@@ -7,7 +7,7 @@ cd "$PROJECT_DIR"
 
 JLINK_EXE="${JLINK_EXE:-}"
 SWD_SPEED="${SWD_SPEED:-1000}"
-FIRMWARE="$PROJECT_DIR/build/tb_s5d5_blink.hex"
+FIRMWARE="$PROJECT_DIR/build/adas_mcu_s5d5.hex"
 COMMAND_FILE=""
 
 cleanup() {
@@ -41,7 +41,7 @@ fi
     exit 1
 }
 
-COMMAND_FILE="$(mktemp "${TMPDIR:-/tmp}/tb_s5d5_flash.XXXXXX")"
+COMMAND_FILE="$(mktemp "${TMPDIR:-/tmp}/adas_s5d5_flash.XXXXXX")"
 {
     printf 'r\n'
     printf 'h\n'
@@ -54,7 +54,7 @@ COMMAND_FILE="$(mktemp "${TMPDIR:-/tmp}/tb_s5d5_flash.XXXXXX")"
 
 printf 'Flashing %s to the TB-S5D5...\n' "$FIRMWARE"
 "$JLINK_EXE" \
-    -Device R7FS5D57C3A01CFB \
+    -Device R7FS5D57C \
     -If SWD \
     -Speed "$SWD_SPEED" \
     -AutoConnect 1 \

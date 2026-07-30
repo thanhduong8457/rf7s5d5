@@ -6,31 +6,31 @@
       "type": "cortex-debug",
       "request": "launch",
       "cwd": "${workspaceFolder}",
-      "executable": "${workspaceFolder}/build/tb_s5d5_blink.elf",
+      "executable": "${workspaceFolder}/build/adas_mcu_s5d5",
       "loadFiles": [],
-      "preLaunchTask": "Flash TB-S5D5 blink",
+      "preLaunchTask": "Flash ADAS TB-S5D5",
       "servertype": "openocd",
       "serverpath": "/opt/homebrew/bin/openocd",
       "gdbPath": "arm-none-eabi-gdb",
-      "device": "R7FS5D57C3A01CFB",
+      "device": "R7FS5D57C",
       "interface": "swd",
       "configFiles": [
         "interface/jlink.cfg",
         "${workspaceFolder}/openocd/tb-s5d5.cfg"
       ],
-      "runToEntryPoint": "hal_entry"
+      "runToEntryPoint": "main"
     },
     {
       "name": "Attach: TB-S5D5 OpenOCD (no flash)",
       "type": "cortex-debug",
       "request": "attach",
       "cwd": "${workspaceFolder}",
-      "executable": "${workspaceFolder}/build/tb_s5d5_blink.elf",
-      "preLaunchTask": "Build TB-S5D5 blink",
+      "executable": "${workspaceFolder}/build/adas_mcu_s5d5",
+      "preLaunchTask": "Build ADAS TB-S5D5",
       "servertype": "openocd",
       "serverpath": "/opt/homebrew/bin/openocd",
       "gdbPath": "arm-none-eabi-gdb",
-      "device": "R7FS5D57C3A01CFB",
+      "device": "R7FS5D57C",
       "interface": "swd",
       "configFiles": [
         "interface/jlink.cfg",

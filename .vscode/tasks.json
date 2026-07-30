@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build TB-S5D5 blink",
+      "label": "Build ADAS TB-S5D5",
       "type": "shell",
       "command": "${workspaceFolder}/build.sh",
       "problemMatcher": ["$gcc"],
@@ -12,12 +12,12 @@
       }
     },
     {
-      "label": "Flash TB-S5D5 blink",
+      "label": "Flash ADAS TB-S5D5",
       "type": "shell",
       "command": "${workspaceFolder}/flash.sh",
       "args": ["--no-build"],
       "dependsOrder": "sequence",
-      "dependsOn": "Build TB-S5D5 blink",
+      "dependsOn": "Build ADAS TB-S5D5",
       "problemMatcher": []
     }
   ]

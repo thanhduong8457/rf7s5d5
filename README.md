@@ -1,110 +1,166 @@
-# TB-S5D5 LED Blink
+# ADAS MCU firmware for the Renesas TB-S5D5
 
-LED blink firmware for the Renesas TB-S5D5 target board
-(`R7FS5D57C3A01CFB`) using the Renesas Synergy Software Package (SSP).
+This project brings the manager-based ADAS firmware architecture from the
+STM32F4 `adas_mcu_dev` project to the Renesas TB-S5D5
+(`R7FS5D57C3A01CFB`). The portable application code is C++20; hardware access
+uses Renesas Synergy Software Package (SSP) drivers and the tasks run on
+ThreadX.
 
-The application uses the SSP I/O-port API instead of direct register addresses
-and wraps `R_BSP_SoftwareDelay()` in a readable `delay_ms()` helper. SSP also
-provides the startup code, clock initialization, pin initialization, and device
-definitions.
+## What is included
 
-## Hardware
+- Director/CEO message routing
+- UART service interface and command parser
+- Motor PWM manager
+- Quadrature encoder sampling and RPM calculation
+- Fixed-point PID speed controller, feed-forward, soft start, and feedback
+  fault handling
+- Status LED manager
+- Platform-independent HAL interfaces
+- Host tests for the parser, PID, and speed-control state machine
+- CMake presets, J-Link flashing, and OpenOCD/Cortex-Debug support
 
-The red user LED1 is connected as follows:
+The STM32F4 USB composite transport is target-specific and is not enabled on
+the S5D5 port. The service interface uses SSP SCI UART instead.
 
-| Board component | MCU port | Physical MCU pin | Header |
+## Hardware mapping
+
+| Function | TB-S5D5 pin | SSP peripheral | Connector |
 | --- | --- | --- | --- |
-| Red user LED1 | P106 (port 1, pin 6) | U1 pin 102 | J3 pin 38 |
+| Status LED, active low | P106 | IOPORT | LED1 |
+| Motor PWM | P107 | GPT8 GTIOCA | PMOD A |
+| Encoder phase A | P111 | GPT3 GTIOCA | PMOD A |
+| Encoder phase B | P112 | GPT3 GTIOCB | PMOD A |
+| Service UART TX | P401 | SCI7 TXD | PMOD B |
+| Service UART RX | P402 | SCI7 RXD | PMOD B |
 
-Copper jumper E3 must be closed so P106 remains connected to LED1. Connect the
-board to the Mac using J11 (`DEBUG_USB`) for power and J-Link programming.
+The UART is configured for 115200 baud, 8 data bits, no parity, and 1 stop bit.
+Motor PWM runs at 20 kHz. The default encoder resolution is 1024 counts per
+revolution and can be changed in `src/app/app_config.hpp`.
+
+Connect J11 (`DEBUG_USB`) for power, J-Link programming, and SWD debugging.
 
 ## Requirements
 
 - CMake 3.20 or newer
 - Ninja
-- Arm GNU Toolchain (`arm-none-eabi-gcc`)
-- Renesas Synergy SSP with support for `R7FS5D57C3A01CFB`
-- SEGGER J-Link Software Pack for flashing
-- OpenOCD 0.12 or newer and the VS Code Cortex-Debug extension for debugging
+- Arm GNU Toolchain (`arm-none-eabi-gcc`, `arm-none-eabi-g++`, and GDB)
+- Renesas SSP containing S5D5 BSP/FMI, `r_gpt`, `r_sci_uart`, and ThreadX
+- SEGGER J-Link Software Pack for programming
+- OpenOCD 0.11 or newer and VS Code Cortex-Debug for debugging
 
-The project has been validated with SSP 1.5.3. SSP is an external dependency
-and is not copied into this repository because it is distributed under the
-Renesas SSP license.
-
-Set `SSP_ROOT` to the `synergy/ssp` directory from an SSP-generated TB-S5D5
-project:
+SSP remains an external dependency because of its Renesas license. Point
+`SSP_ROOT` at the `synergy/ssp` directory of a complete TB-S5D5 SSP project:
 
 ```bash
 export SSP_ROOT=/path/to/tb-s5d5-project/synergy/ssp
 ```
 
-Alternatively, place the package at `external/ssp`; that directory is ignored
-by Git.
+You may instead put the package in `external/ssp`, which is ignored by Git.
+For installations where drivers, ThreadX, or the exact CFB FMI source are in
+separate SSP trees, set these optional variables:
 
-## Build
+```bash
+export SSP_DRIVER_ROOT=/path/to/ssp-with-r_gpt-and-r_sci_uart
+export SSP_TX_ROOT=/path/to/ssp-with-threadx
+export SSP_DEVICE_FMI=/path/to/bsp_fmi_R7FS5D57C3A01CFB.c
+```
+
+Do not mix an older S5D5 CMSIS device header with newer SCI driver sources;
+use the BSP and peripheral drivers from the same SSP release.
+
+## Build and test
+
+```bash
+make test
+make debug
+```
+
+Equivalent helper and release commands are:
 
 ```bash
 ./build.sh
+make release
 ```
 
-The firmware is generated at:
+Debug artifacts are written to:
 
 ```text
-build/tb_s5d5_blink.hex
-build/tb_s5d5_blink.bin
+build/adas_mcu_s5d5
+build/adas_mcu_s5d5.hex
+build/adas_mcu_s5d5.bin
 ```
+
+The first file is the ELF executable used by GDB.
 
 ## Flash
 
-Flashing erases the kit's existing firmware:
+Flashing erases the board's existing application:
 
 ```bash
 ./flash.sh
 ```
 
-To flash an image that is already built:
+To program an image that is already built:
 
 ```bash
 ./flash.sh --no-build
 ```
 
-After programming and reset, LED1 changes state every 100 milliseconds. Change
-`BLINK_INTERVAL_MS` in `src/hal_entry.c` to adjust the interval.
-
-The application code is intentionally small:
-
-```c
-user_led_write(user_led, IOPORT_LEVEL_LOW);
-delay_ms(BLINK_INTERVAL_MS);
-user_led_write(user_led, IOPORT_LEVEL_HIGH);
-delay_ms(BLINK_INTERVAL_MS);
-```
-
-The SSP configuration uses the TB-S5D5 12 MHz crystal and configures the
-processor clock for 120 MHz. Pin P106 is generated as an output in
-`src/synergy_gen/pin_data.c`.
+`flash.sh` uses J-Link because stock OpenOCD does not provide an S5D5
+internal-flash driver.
 
 ## Debug with OpenOCD
 
-Connect the board using J11 (`DEBUG_USB`), then open the Run and Debug view in
-VS Code.
+In VS Code, open **Run and Debug** and select:
 
-- Select **Debug: TB-S5D5 OpenOCD (flash first)** to build, flash with J-Link,
-  start OpenOCD, and stop at `hal_entry`.
-- Select **Attach: TB-S5D5 OpenOCD (no flash)** to build and attach to firmware
-  that is already running without programming it again.
+- **Debug: TB-S5D5 OpenOCD (flash first)** to build, program with J-Link,
+  start OpenOCD, and stop at `main`.
+- **Attach: TB-S5D5 OpenOCD (no flash)** to build and attach without
+  programming.
 
-The launch configuration follows the same Cortex-Debug/OpenOCD workflow used by
-the STM32 project. The S5D5-specific target configuration is in
-`openocd/tb-s5d5.cfg`.
+The target configuration is `openocd/tb-s5d5.cfg`. It uses OpenOCD for the
+SWD/GDB server and forces hardware breakpoints in internal flash.
 
-Stock OpenOCD does not provide an internal-flash driver for the S5D5. Flashing
-therefore remains in `flash.sh`, while OpenOCD provides the GDB debug server.
-The configuration forces hardware breakpoints so breakpoints in code flash do
-not require OpenOCD to rewrite flash.
+The workspace currently points to `/opt/homebrew/bin/openocd`. If OpenOCD is
+elsewhere, update `serverpath` in `.vscode/launch.json` and
+`cortex-debug.openocdPath` in `.vscode/settings.json`.
 
-The workspace uses `/opt/homebrew/bin/openocd`, the Homebrew location on Apple
-Silicon. Update `serverpath` in `.vscode/launch.json` and
-`cortex-debug.openocdPath` in `.vscode/settings.json` if OpenOCD is installed
-elsewhere.
+## Service commands
+
+Connect a 3.3 V UART adapter to PMOD B and enter:
+
+```text
+SERVICE MODE
+```
+
+Available commands are:
+
+```text
+SET RPM <0..10000>
+SET KP <gain>
+SET KI <gain>
+SET KD <gain>
+SET SAMPLE_TIME <5..1000>
+GET RPM
+GET KP
+GET KI
+GET KD
+GET SAMPLE_TIME
+STATUS
+STOP
+RESET PID
+SAVE CONFIG
+LOAD CONFIG
+exit
+```
+
+PID gains accept up to three decimal places. `SAVE CONFIG` keeps an in-memory
+snapshot for the current power cycle; it does not write flash.
+
+Application delays use a millisecond API:
+
+```cpp
+middleware::delay_ms(100);
+```
+
+See `docs/architecture.md` for the component flow and porting boundary.

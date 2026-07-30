@@ -9,5 +9,6 @@ cmake --preset debug
 cmake --build --preset debug
 
 printf '\nFirmware generated:\n'
-printf '  %s\n' "$PROJECT_DIR/build/tb_s5d5_blink.hex"
-printf '  %s\n' "$PROJECT_DIR/build/tb_s5d5_blink.bin"
+printf '  %s\n' "$PROJECT_DIR/build/adas_mcu_s5d5"
+printf '  %s\n' "$PROJECT_DIR/build/adas_mcu_s5d5.hex"
+printf '  %s\n' "$PROJECT_DIR/build/adas_mcu_s5d5.bin"
