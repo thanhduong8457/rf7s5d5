@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug: TB-S5D5 J-Link (flash first)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}\\build\\output\\s5d5_blinky.elf",
+      "loadFiles": [],
+      "preLaunchTask": "Flash TB-S5D5 blink",
+      "servertype": "jlink",
+      "serverpath": "C:\\Program Files\\SEGGER\\JLink_V818\\JLinkGDBServerCL.exe",
+      "gdbPath": "C:\\Users\\dle2\\AppData\\Roaming\\Python\\Python39\\Scripts\\arm-none-eabi-gdb.exe",
+      "device": "R7FS5D57C",
+      "interface": "swd",
+      "runToEntryPoint": "Reset_Handler"
+    },
+    {
+      "name": "Attach: TB-S5D5 J-Link (no flash)",
+      "type": "cortex-debug",
+      "request": "attach",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}\\build\\output\\s5d5_blinky.elf",
+      "preLaunchTask": "Build TB-S5D5 blink",
+      "servertype": "jlink",
+      "serverpath": "C:\\Program Files\\SEGGER\\JLink_V818\\JLinkGDBServerCL.exe",
+      "gdbPath": "C:\\Users\\dle2\\AppData\\Roaming\\Python\\Python39\\Scripts\\arm-none-eabi-gdb.exe",
+      "device": "R7FS5D57C",
+      "interface": "swd"
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 [CmdletBinding()]
 param(
     [ValidateRange(0, 8)]
-    [int] $LedPort = 0,
+    [int] $LedPort = 1,
 
     [ValidateRange(0, 15)]
-    [int] $LedPin = 3,
+    [int] $LedPin = 6,
 
     [ValidateSet(0, 1)]
     [int] $LedActiveHigh = 1,

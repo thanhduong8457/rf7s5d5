@@ -1,11 +1,11 @@
 #include <stdint.h>
 
 #ifndef BLINK_LED_PORT
-#define BLINK_LED_PORT (0U)
+#define BLINK_LED_PORT (1U)
 #endif
 
 #ifndef BLINK_LED_PIN
-#define BLINK_LED_PIN (3U)
+#define BLINK_LED_PIN (6U)
 #endif
 
 #ifndef BLINK_LED_ACTIVE_HIGH

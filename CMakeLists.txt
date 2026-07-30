@@ -15,8 +15,8 @@ set(CMAKE_SIZE "${ARM_GCC_ROOT}/arm-none-eabi-size.exe")
 
 project(s5d5_blinky C)
 
-set(BLINK_LED_PORT "0" CACHE STRING "LED port number (0-8)")
-set(BLINK_LED_PIN "3" CACHE STRING "LED pin number (0-15)")
+set(BLINK_LED_PORT "1" CACHE STRING "LED port number (0-8)")
+set(BLINK_LED_PIN "6" CACHE STRING "LED pin number (0-15)")
 set(BLINK_LED_ACTIVE_HIGH "1" CACHE STRING "1 for active-high, 0 for active-low")
 set(BLINK_DELAY_CYCLES "2000000" CACHE STRING "Busy-loop cycles per LED state")
 
@@ -40,7 +40,8 @@ target_compile_options(s5d5_blinky PRIVATE
     -fdata-sections
     -Wall
     -Wextra
-    -Os
+    -Og
+    -g3
 )
 
 target_link_options(s5d5_blinky PRIVATE
