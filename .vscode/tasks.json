@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build TB-S5D5 blink",
+      "label": "Build TB-S5D5",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -19,7 +19,7 @@
       }
     },
     {
-      "label": "Flash TB-S5D5 blink",
+      "label": "Flash TB-S5D5",
       "type": "process",
       "command": "powershell.exe",
       "args": [
@@ -31,7 +31,7 @@
         "-NoBuild"
       ],
       "dependsOrder": "sequence",
-      "dependsOn": "Build TB-S5D5 blink",
+      "dependsOn": "Build TB-S5D5",
       "problemMatcher": []
     }
   ]

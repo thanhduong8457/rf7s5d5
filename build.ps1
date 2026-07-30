@@ -1,48 +1,42 @@
 [CmdletBinding()]
 param(
-    [ValidateRange(0, 8)]
-    [int] $LedPort = 1,
-
-    [ValidateRange(0, 15)]
-    [int] $LedPin = 6,
-
-    [ValidateSet(0, 1)]
-    [int] $LedActiveHigh = 1,
-
-    [ValidateRange(1, 100000000)]
-    [int] $DelayCycles = 2000000,
-
-    [string] $ArmGccRoot = $env:GCC_ARM_PATH
+    [string] $ArmGccRoot
 )
 
 $ErrorActionPreference = "Stop"
 $ProjectDirectory = $PSScriptRoot
 $BuildDirectory = Join-Path $ProjectDirectory "build"
-$CompilerPath = if ([string]::IsNullOrWhiteSpace($ArmGccRoot)) {
-    $null
-} else {
-    Join-Path $ArmGccRoot "arm-none-eabi-gcc.exe"
-}
+$BundledArmGccRoot = "C:\Renesas\Synergy\e2studio_v2025-01_ssp_v2.7.0\toolchains\gcc_arm\gcc-arm-none-eabi-10.3-2021.10\bin"
 
-if ([string]::IsNullOrWhiteSpace($ArmGccRoot) -or
-    -not (Test-Path -LiteralPath $CompilerPath -PathType Leaf)) {
-    $Compiler = Get-Command arm-none-eabi-gcc.exe -ErrorAction SilentlyContinue
-    if ($null -eq $Compiler) {
-        throw "Arm GNU compiler not found. Set GCC_ARM_PATH or pass -ArmGccRoot."
+function Test-ArmCompiler([string] $Root) {
+    if ([string]::IsNullOrWhiteSpace($Root)) {
+        return $false
     }
-
-    $ArmGccRoot = Split-Path -Parent $Compiler.Source
+    return Test-Path -LiteralPath (Join-Path $Root "arm-none-eabi-gcc.exe") -PathType Leaf
 }
 
-cmake `
+if (-not (Test-ArmCompiler $ArmGccRoot)) {
+    if (Test-ArmCompiler $BundledArmGccRoot) {
+        $ArmGccRoot = $BundledArmGccRoot
+    }
+    elseif (Test-ArmCompiler $env:GCC_ARM_PATH) {
+        $ArmGccRoot = $env:GCC_ARM_PATH
+    }
+    else {
+        $Compiler = Get-Command arm-none-eabi-gcc.exe -ErrorAction SilentlyContinue
+        if ($null -eq $Compiler) {
+            throw "Arm GNU compiler not found. Install SSP/e2 studio GCC 10.3, set GCC_ARM_PATH, or pass -ArmGccRoot."
+        }
+        $ArmGccRoot = Split-Path -Parent $Compiler.Source
+    }
+}
+
+Write-Host "Using Arm GCC: $ArmGccRoot"
+cmake --fresh `
     -S $ProjectDirectory `
     -B $BuildDirectory `
     -G Ninja `
-    "-DARM_GCC_ROOT=$ArmGccRoot" `
-    "-DBLINK_LED_PORT=$LedPort" `
-    "-DBLINK_LED_PIN=$LedPin" `
-    "-DBLINK_LED_ACTIVE_HIGH=$LedActiveHigh" `
-    "-DBLINK_DELAY_CYCLES=$DelayCycles"
+    "-DARM_GCC_ROOT=$ArmGccRoot"
 
 if ($LASTEXITCODE -ne 0) {
     throw "CMake configuration failed."
@@ -53,7 +47,8 @@ if ($LASTEXITCODE -ne 0) {
     throw "Build failed."
 }
 
-Write-Host "Flash images:"
+Write-Host "Firmware images:"
 Get-ChildItem -LiteralPath (Join-Path $BuildDirectory "output") -File |
-    Where-Object Extension -In ".elf", ".hex", ".bin" |
+    Where-Object { $_.BaseName -eq "s5d5_blinky" -and $_.Extension -in ".elf", ".hex", ".srec" } |
+    Sort-Object Name |
     Select-Object Name, Length, FullName

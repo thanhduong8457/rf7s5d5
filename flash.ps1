@@ -2,6 +2,8 @@
 param(
     [switch] $NoBuild,
 
+    [string] $FirmwarePath,
+
     [ValidateRange(1, 50000)]
     [int] $SwdSpeed = 1000,
 
@@ -10,15 +12,21 @@ param(
 
 $ErrorActionPreference = "Stop"
 $ProjectDirectory = $PSScriptRoot
-$FirmwarePath = Join-Path $ProjectDirectory "build\output\s5d5_blinky.hex"
 $CommandFile = $null
+
+if ([string]::IsNullOrWhiteSpace($FirmwarePath)) {
+    $FirmwarePath = Join-Path $ProjectDirectory "build\output\s5d5_blinky.hex"
+}
+elseif (-not [System.IO.Path]::IsPathRooted($FirmwarePath)) {
+    $FirmwarePath = Join-Path $ProjectDirectory $FirmwarePath
+}
 
 if (-not $NoBuild) {
     & (Join-Path $ProjectDirectory "build.ps1")
 }
 
 if (-not (Test-Path -LiteralPath $FirmwarePath -PathType Leaf)) {
-    throw "Firmware not found: $FirmwarePath. Run .\build.ps1 first."
+    throw "Firmware not found: $FirmwarePath. Run build.ps1 first."
 }
 
 if ([string]::IsNullOrWhiteSpace($JLinkPath)) {

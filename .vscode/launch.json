@@ -2,32 +2,34 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug: TB-S5D5 J-Link (flash first)",
+      "name": "Attach: TB-S5D5 OpenOCD (CMSIS-DAP)",
+      "type": "cortex-debug",
+      "request": "attach",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}\\build\\output\\s5d5_blinky.elf",
+      "preLaunchTask": "Build TB-S5D5",
+      "servertype": "openocd",
+      "serverpath": "C:\\Users\\dle2\\AppData\\Local\\Microsoft\\WinGet\\Packages\\xpack-dev-tools.openocd-xpack_Microsoft.Winget.Source_8wekyb3d8bbwe\\xpack-openocd-0.12.0-7\\bin\\openocd.exe",
+      "gdbPath": "C:\\Renesas\\Synergy\\e2studio_v2025-01_ssp_v2.7.0\\toolchains\\gcc_arm\\gcc-arm-none-eabi-10.3-2021.10\\bin\\arm-none-eabi-gdb.exe",
+      "configFiles": [
+        "interface/cmsis-dap.cfg",
+        "${workspaceFolder}/openocd/tb-s5d5.cfg"
+      ]
+    },
+    {
+      "name": "Debug: TB-S5D5 J-Link (build and flash)",
       "type": "cortex-debug",
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "executable": "${workspaceFolder}\\build\\output\\s5d5_blinky.elf",
       "loadFiles": [],
-      "preLaunchTask": "Flash TB-S5D5 blink",
+      "preLaunchTask": "Flash TB-S5D5",
       "servertype": "jlink",
       "serverpath": "C:\\Program Files\\SEGGER\\JLink_V818\\JLinkGDBServerCL.exe",
-      "gdbPath": "C:\\Users\\dle2\\AppData\\Roaming\\Python\\Python39\\Scripts\\arm-none-eabi-gdb.exe",
+      "gdbPath": "C:\\Renesas\\Synergy\\e2studio_v2025-01_ssp_v2.7.0\\toolchains\\gcc_arm\\gcc-arm-none-eabi-10.3-2021.10\\bin\\arm-none-eabi-gdb.exe",
       "device": "R7FS5D57C",
       "interface": "swd",
-      "runToEntryPoint": "Reset_Handler"
-    },
-    {
-      "name": "Attach: TB-S5D5 J-Link (no flash)",
-      "type": "cortex-debug",
-      "request": "attach",
-      "cwd": "${workspaceFolder}",
-      "executable": "${workspaceFolder}\\build\\output\\s5d5_blinky.elf",
-      "preLaunchTask": "Build TB-S5D5 blink",
-      "servertype": "jlink",
-      "serverpath": "C:\\Program Files\\SEGGER\\JLink_V818\\JLinkGDBServerCL.exe",
-      "gdbPath": "C:\\Users\\dle2\\AppData\\Roaming\\Python\\Python39\\Scripts\\arm-none-eabi-gdb.exe",
-      "device": "R7FS5D57C",
-      "interface": "swd"
+      "runToEntryPoint": "main"
     }
   ]
 }
