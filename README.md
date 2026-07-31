@@ -16,10 +16,24 @@ openocd/                     OpenOCD target configuration
 .vscode/                     Debug/Release build, flash, and debug tasks
 CMakePresets.json             Reproducible Debug and Release presets
 build.ps1 / build.sh          Windows and Bash build wrappers
+setup.bat                     Windows tool discovery/environment setup
 flash.ps1                     J-Link flashing wrapper
 ```
 
 Generated output is written below `build/` and ignored by Git.
+
+## User LED and switch
+
+LED1 blinks with a 200 ms state-toggle interval after startup. Each debounced
+press of user switch S1 changes the interval in this round-robin sequence:
+
+```text
+200 ms -> 500 ms -> 1000 ms -> 200 ms
+```
+
+Holding S1 does not repeat the change; release it before the next press. On the
+TB-S5D5, LED1 is connected to P106 and S1 is connected to P105/IRQ0 and is
+active low. Ensure board jumpers E3 (LED1) and E4 (S1) are connected.
 
 ## Requirements
 
@@ -33,6 +47,39 @@ Generated output is written below `build/` and ignored by Git.
 The CMake toolchain searches `ARM_GCC_ROOT`, standard Renesas Windows installs,
 and PATH. It accepts tool names with or without `.exe`, so CMake builds work on
 Windows, Linux, and macOS. Configure fails early when GCC or GDB is too old.
+
+## Windows quick setup
+
+`setup.bat` discovers and validates CMake, Ninja, a compatible SSP Arm
+GCC/GDB, xPack OpenOCD, its scripts directory, and SEGGER J-Link. It rejects
+Arm GCC older than 10.3 so the legacy compiler on `PATH` cannot be selected.
+
+For the current Command Prompt session:
+
+```bat
+call setup.bat
+powershell -File build.ps1 -Configuration Debug
+code .
+```
+
+Starting VS Code with `code .` from that prompt passes all debugger variables
+to Cortex-Debug. The selected tool directories are also prepended to that
+session's `PATH`.
+
+To save the tool variables for future terminals and VS Code processes:
+
+```bat
+setup.bat --persist
+```
+
+After persistent setup, close and reopen terminals and VS Code. The persistent
+mode saves `ARM_GCC_ROOT`, `ARM_GDB_PATH`, `OPENOCD_PATH`,
+`OPENOCD_SCRIPTS`, `JLINK_EXE`, and `JLINK_GDB_SERVER_PATH`. It does not modify
+the permanent user `PATH`.
+
+Running a batch file from PowerShell cannot update the parent PowerShell
+environment. Use `cmd.exe` with `call setup.bat`, or use `--persist` and start a
+new process.
 
 ## Tool environment
 

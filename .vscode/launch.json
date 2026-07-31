@@ -13,6 +13,9 @@
       "configFiles": [
         "interface/cmsis-dap.cfg",
         "${workspaceFolder}/openocd/tb-s5d5.cfg"
+      ],
+      "searchDir": [
+        "${env:OPENOCD_SCRIPTS}"
       ]
     },
     {
