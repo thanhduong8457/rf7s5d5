@@ -48,6 +48,15 @@ ring buffer, and ThreadX semaphores to serialize transmit completion.
 Each debounced S1 press also reports the button state and selected interval,
 for example: `Button: PRESSED, blink interval: 500 ms`.
 
+### UART service mode
+
+Send `$S` to enter service mode. While in service mode, send a complete line
+containing `200`, `500`, or `1000` to change the blink interval. The equivalent
+explicit forms `I=200`, `I=500`, and `I=1000` are also accepted. The firmware
+returns an `OK` or `ERR` response. Send `$s` to leave service mode.
+Every service command response ends with `>` to indicate that the board is
+ready for the next command.
+
 ## Requirements
 
 - CMake 3.24 or newer

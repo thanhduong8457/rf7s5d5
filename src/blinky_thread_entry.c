@@ -4,6 +4,7 @@
  **********************************************************************************************************************/
 
 #include "blinky_thread.h"
+#include "blinky_control.h"
 #include "board_config.h"
 #include "uart_thread.h"
 
@@ -20,6 +21,40 @@ static const ULONG g_blink_interval_ticks[BLINK_INTERVAL_COUNT] =
     MILLISECONDS_TO_TICKS(500UL),
     MILLISECONDS_TO_TICKS(1000UL)
 };
+
+static volatile uint32_t g_blink_interval_index;
+
+static uint32_t interval_index_from_ms(uint32_t interval_ms)
+{
+    switch (interval_ms)
+    {
+        case 200U:
+            return 0U;
+        case 500U:
+            return 1U;
+        case 1000U:
+            return 2U;
+        default:
+            return BLINK_INTERVAL_COUNT;
+    }
+}
+
+void blinky_set_interval_ms(uint32_t interval_ms)
+{
+    uint32_t const interval_index = interval_index_from_ms(interval_ms);
+
+    if (interval_index < BLINK_INTERVAL_COUNT)
+    {
+        g_blink_interval_index = interval_index;
+    }
+}
+
+uint32_t blinky_get_interval_ms(void)
+{
+    static const uint32_t interval_ms[BLINK_INTERVAL_COUNT] = {200U, 500U, 1000U};
+
+    return interval_ms[g_blink_interval_index];
+}
 
 static void leds_write(bsp_leds_t const * const p_leds, ioport_level_t level)
 {
@@ -88,6 +123,12 @@ void blinky_thread_entry(void)
         tx_thread_sleep(BUTTON_POLL_TICKS);
         blink_elapsed_ticks += BUTTON_POLL_TICKS;
 
+        if (blink_interval_index != g_blink_interval_index)
+        {
+            blink_interval_index = g_blink_interval_index;
+            blink_elapsed_ticks = 0UL;
+        }
+
         if (SSP_SUCCESS == g_ioport.p_api->pinRead(BOARD_USER_BUTTON_PIN, &button_level))
         {
             if (button_level != stable_button_level)
@@ -106,6 +147,8 @@ void blinky_thread_entry(void)
                         {
                             blink_interval_index = 0U;
                         }
+
+                        g_blink_interval_index = blink_interval_index;
 
                         button_report_interval(blink_interval_index);
 
