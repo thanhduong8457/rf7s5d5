@@ -2,16 +2,19 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build TB-S5D5 blink",
+      "label": "Configure TB-S5D5 Debug",
       "type": "process",
-      "command": "powershell.exe",
-      "args": [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        "${workspaceFolder}\\build.ps1"
-      ],
+      "command": "cmake",
+      "args": ["--preset", "debug", "--fresh"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build TB-S5D5 Debug",
+      "type": "process",
+      "command": "cmake",
+      "args": ["--build", "--preset", "debug"],
+      "dependsOrder": "sequence",
+      "dependsOn": "Configure TB-S5D5 Debug",
       "problemMatcher": ["$gcc"],
       "group": {
         "kind": "build",
@@ -19,19 +22,62 @@
       }
     },
     {
-      "label": "Flash TB-S5D5 blink",
+      "label": "Configure TB-S5D5 Release",
       "type": "process",
-      "command": "powershell.exe",
+      "command": "cmake",
+      "args": ["--preset", "release", "--fresh"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build TB-S5D5 Release",
+      "type": "process",
+      "command": "cmake",
+      "args": ["--build", "--preset", "release"],
+      "dependsOrder": "sequence",
+      "dependsOn": "Configure TB-S5D5 Release",
+      "problemMatcher": ["$gcc"],
+      "group": "build"
+    },
+    {
+      "label": "Flash TB-S5D5 Debug",
+      "type": "process",
+      "windows": {
+        "command": "powershell.exe"
+      },
+      "command": "pwsh",
       "args": [
         "-NoProfile",
         "-ExecutionPolicy",
         "Bypass",
         "-File",
-        "${workspaceFolder}\\flash.ps1",
-        "-NoBuild"
+        "${workspaceFolder}/flash.ps1",
+        "-NoBuild",
+        "-Configuration",
+        "Debug"
       ],
       "dependsOrder": "sequence",
-      "dependsOn": "Build TB-S5D5 blink",
+      "dependsOn": "Build TB-S5D5 Debug",
+      "problemMatcher": []
+    },
+    {
+      "label": "Flash TB-S5D5 Release",
+      "type": "process",
+      "windows": {
+        "command": "powershell.exe"
+      },
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/flash.ps1",
+        "-NoBuild",
+        "-Configuration",
+        "Release"
+      ],
+      "dependsOrder": "sequence",
+      "dependsOn": "Build TB-S5D5 Release",
       "problemMatcher": []
     }
   ]

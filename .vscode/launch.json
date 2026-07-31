@@ -2,32 +2,50 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug: TB-S5D5 J-Link (flash first)",
-      "type": "cortex-debug",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "executable": "${workspaceFolder}\\build\\output\\s5d5_blinky.elf",
-      "loadFiles": [],
-      "preLaunchTask": "Flash TB-S5D5 blink",
-      "servertype": "jlink",
-      "serverpath": "C:\\Program Files\\SEGGER\\JLink_V818\\JLinkGDBServerCL.exe",
-      "gdbPath": "C:\\Users\\dle2\\AppData\\Roaming\\Python\\Python39\\Scripts\\arm-none-eabi-gdb.exe",
-      "device": "R7FS5D57C",
-      "interface": "swd",
-      "runToEntryPoint": "Reset_Handler"
-    },
-    {
-      "name": "Attach: TB-S5D5 J-Link (no flash)",
+      "name": "Debug: OpenOCD Debug image (no build)",
       "type": "cortex-debug",
       "request": "attach",
       "cwd": "${workspaceFolder}",
-      "executable": "${workspaceFolder}\\build\\output\\s5d5_blinky.elf",
-      "preLaunchTask": "Build TB-S5D5 blink",
+      "executable": "${workspaceFolder}/build/debug/output/s5d5_blinky.elf",
+      "servertype": "openocd",
+      "serverpath": "${env:OPENOCD_PATH}",
+      "gdbPath": "${env:ARM_GDB_PATH}",
+      "configFiles": [
+        "interface/cmsis-dap.cfg",
+        "${workspaceFolder}/openocd/tb-s5d5.cfg"
+      ],
+      "searchDir": [
+        "${env:OPENOCD_SCRIPTS}"
+      ]
+    },
+    {
+      "name": "Debug: J-Link Debug image (no build or flash)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/debug/output/s5d5_blinky.elf",
+      "loadFiles": [],
       "servertype": "jlink",
-      "serverpath": "C:\\Program Files\\SEGGER\\JLink_V818\\JLinkGDBServerCL.exe",
-      "gdbPath": "C:\\Users\\dle2\\AppData\\Roaming\\Python\\Python39\\Scripts\\arm-none-eabi-gdb.exe",
+      "serverpath": "${env:JLINK_GDB_SERVER_PATH}",
+      "gdbPath": "${env:ARM_GDB_PATH}",
       "device": "R7FS5D57C",
-      "interface": "swd"
+      "interface": "swd",
+      "runToEntryPoint": "main"
+    },
+    {
+      "name": "Debug: J-Link (build Debug and flash)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/debug/output/s5d5_blinky.elf",
+      "loadFiles": [],
+      "preLaunchTask": "Flash TB-S5D5 Debug",
+      "servertype": "jlink",
+      "serverpath": "${env:JLINK_GDB_SERVER_PATH}",
+      "gdbPath": "${env:ARM_GDB_PATH}",
+      "device": "R7FS5D57C",
+      "interface": "swd",
+      "runToEntryPoint": "main"
     }
   ]
 }
