@@ -34,6 +34,19 @@ press of user switch S1 changes the interval in this round-robin sequence:
 Holding S1 does not repeat the change; release it before the next press. On the
 TB-S5D5, LED1 is connected to P106 and S1 is connected to P105/IRQ0 and is
 active low. Ensure board jumpers E3 (LED1) and E4 (S1) are connected.
+## Host UART
+
+A dedicated `UART Thread` opens the SSP SCI UART driver on SCI0 at 115200 baud,
+8 data bits, no parity, and 1 stop bit. It receives bytes from the host and
+echoes each received byte back to the host. Connect a 3.3 V USB-to-UART adapter
+to header J2: P411/TXD0, P410/RXD0, and GND. Cross TX/RX between the adapter and
+the board. Hardware flow control is disabled.
+
+The UART thread uses the SSP callback for receive interrupts, a bounded receive
+ring buffer, and ThreadX semaphores to serialize transmit completion.
+
+Each debounced S1 press also reports the button state and selected interval,
+for example: `Button: PRESSED, blink interval: 500 ms`.
 
 ## Requirements
 

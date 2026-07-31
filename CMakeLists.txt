@@ -19,6 +19,8 @@ set(SSP_CFG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/synergy_cfg/ssp_cfg")
 
 set(APP_SOURCES
     ${APP_ROOT}/blinky_thread_entry.c
+    ${APP_ROOT}/uart_data.c
+    ${APP_ROOT}/uart_thread.c
     ${APP_ROOT}/hal_entry.c
     ${APP_ROOT}/synergy_gen/blinky_thread.c
     ${APP_ROOT}/synergy_gen/common_data.c
@@ -46,6 +48,7 @@ set(APP_SOURCES
     ${SSP_ROOT}/src/driver/r_cgc/r_cgc.c
     ${SSP_ROOT}/src/driver/r_elc/r_elc.c
     ${SSP_ROOT}/src/driver/r_ioport/r_ioport.c
+    ${SSP_ROOT}/src/driver/r_sci_uart/r_sci_uart.c
 )
 
 add_executable(${PROJECT_NAME} ${APP_SOURCES})
@@ -61,6 +64,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${SSP_ROOT}/inc/bsp/cmsis/Include
     ${SSP_ROOT}/inc/driver/api
     ${SSP_ROOT}/inc/driver/instances
+    ${SSP_ROOT}/src/driver/r_sci_uart
+    ${SSP_ROOT}/src/driver/r_sci_uart/hw
     ${SSP_ROOT}/inc/framework/el
     ${SSP_ROOT}/src/framework/el/tx
 )

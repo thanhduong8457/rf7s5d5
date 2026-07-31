@@ -5,6 +5,7 @@
 
 #include "blinky_thread.h"
 #include "board_config.h"
+#include "uart_thread.h"
 
 #define BUTTON_POLL_MS                  (10UL)
 #define BUTTON_DEBOUNCE_MS              (30UL)
@@ -27,6 +28,25 @@ static void leds_write(bsp_leds_t const * const p_leds, ioport_level_t level)
     for (led_index = 0U; led_index < p_leds->led_count; led_index++)
     {
         (void) g_ioport.p_api->pinWrite(p_leds->p_leds[led_index], level);
+    }
+}
+
+static void button_report_interval(uint32_t interval_index)
+{
+    switch (interval_index)
+    {
+        case 0U:
+            host_uart_send((uint8_t const *) "Button: PRESSED, blink interval: 200 ms\r\n",
+                           (uint32_t) (sizeof("Button: PRESSED, blink interval: 200 ms\r\n") - 1U));
+            break;
+        case 1U:
+            host_uart_send((uint8_t const *) "Button: PRESSED, blink interval: 500 ms\r\n",
+                           (uint32_t) (sizeof("Button: PRESSED, blink interval: 500 ms\r\n") - 1U));
+            break;
+        default:
+            host_uart_send((uint8_t const *) "Button: PRESSED, blink interval: 1000 ms\r\n",
+                           (uint32_t) (sizeof("Button: PRESSED, blink interval: 1000 ms\r\n") - 1U));
+            break;
     }
 }
 
@@ -86,6 +106,8 @@ void blinky_thread_entry(void)
                         {
                             blink_interval_index = 0U;
                         }
+
+                        button_report_interval(blink_interval_index);
 
                         /* Start a complete interval at the newly selected rate. */
                         blink_elapsed_ticks = 0UL;
